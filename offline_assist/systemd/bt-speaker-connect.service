@@ -1,0 +1,14 @@
+[Unit]
+Description=Connect Bluetooth Speaker on Boot
+After=bluetooth.target
+Wants=bluetooth.target
+
+[Service]
+Type=oneshot
+User=pi
+# MAC is patched automatically by install.sh
+ExecStart=/usr/bin/bluetoothctl connect 7A:D7:10:84:5E:1D
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

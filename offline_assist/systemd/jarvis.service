@@ -1,0 +1,29 @@
+[Unit]
+Description=Jarvis Home Assistant
+After=network.target bluetooth.target pulseaudio.service sound.target
+Wants=bluetooth.target pulseaudio.service
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/offline_assistant
+
+# Wait 10 s after BT stack is up before starting Python.
+# Gives BlueZ time to finish initialising the adapter.
+ExecStartPre=/bin/sleep 10
+
+ExecStart=/home/pi/offline_assistant/venv/bin/python main.py
+Restart=on-failure
+RestartSec=5
+
+# If Jarvis crashes 5 times in 2 minutes, stop restarting
+# (prevents boot-loop if there is a bad config error)
+StartLimitBurst=5
+StartLimitIntervalSec=120
+
+StandardOutput=journal
+StandardError=journal
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target
